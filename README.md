@@ -1,33 +1,14 @@
-# PKI lab with SoftHSM
+# PKI Implementation Using OpenSSL and SoftHSM
 
-This is my build for the PKI learning path. I set up a Root CA and an Issuing CA on my laptop, with both private keys kept inside SoftHSM. I then issued a server certificate from that chain, revoked a second certificate and checked it fails, and backed up the tokens and restored them to prove the keys still work.
+## Overview
 
-I did it on Windows, using Ubuntu under WSL2.
+The environment consists of a Root Certificate Authority and an Issuing Certificate Authority, with their private keys stored in separate SoftHSM2 tokens through the PKCS#11 interface.
 
-## What's in here
+The implementation covers certificate generation and issuance, certificate chain validation, certificate revocation, and encrypted backup and restoration.
 
-- `scripts/` has one script for each part, numbered 01 to 05
-- `config/pki.cnf` is the OpenSSL config the scripts use
+The lab was implemented on Windows 11 using Ubuntu through Windows Subsystem for Linux 2 (WSL2).
 
-## Requirements
+## Repository Structure
 
-You need softhsm2, opensc, openssl 3, pkcs11-provider, nginx and gpg installed.
-
-## Security and credentials
-
-Security-sensitive credentials are kept outside this repository.
-
-- SoftHSM token PINs are not committed to Git.
-- The backup encryption passphrase is not stored in the repository.
-- Credentials are supplied through environment variables when running the scripts.
-- Private CA keys remain protected within the SoftHSM token store.
-
-Before running the scripts, configure the required environment variables using your own lab credentials. Do not use example PINs or passphrases for an existing token store.
-
-## Reproducing the lab
-
-The scripts are numbered sequentially from `01` to `05`, corresponding to the main stages of the PKI implementation.
-
-Review each script and its configuration before execution. Run the stages in order, checking the output at each stage before proceeding.
-
-The scripts use `~/pki-lab-rerun` as their working directory to keep the reproduction separate from the original lab environment.
+- `scripts/` – Implementation scripts covering the different stages of the PKI setup.
+- `config/` – OpenSSL configuration files used in the implementation.
