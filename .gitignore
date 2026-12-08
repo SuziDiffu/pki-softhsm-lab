@@ -1,0 +1,12 @@
+*.key
+*.pem
+*.csr
+*.crl
+*.gpg
+*.tar.gz
+tokens/
+tokens.*/
+restore-test/
+backup/
+secrets/
+*.log

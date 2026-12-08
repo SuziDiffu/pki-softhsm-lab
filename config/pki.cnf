@@ -1,0 +1,96 @@
+openssl_conf = openssl_init
+
+[openssl_init]
+providers = provider_sect
+
+[provider_sect]
+default = default_sect
+pkcs11 = pkcs11_sect
+
+[default_sect]
+activate = 1
+
+[pkcs11_sect]
+module = /usr/lib/x86_64-linux-gnu/ossl-modules/pkcs11.so
+pkcs11-module-path = /usr/lib/softhsm/libsofthsm2.so
+activate = 1
+
+[req]
+distinguished_name = dn
+prompt = no
+
+[dn]
+CN = placeholder
+
+[root_ca]
+dir = $ENV::LAB/root
+database = $dir/index.txt
+serial = $dir/serial
+crlnumber = $dir/crlnumber
+new_certs_dir = $dir/newcerts
+certificate = $dir/root.pem
+private_key = pkcs11:token=RootCA;object=root-key;type=private;pin-value=$ENV::ROOT_PIN
+default_md = sha384
+default_days = 1825
+default_crl_days = 30
+policy = policy_any
+unique_subject = no
+
+[issuing_ca]
+dir = $ENV::LAB/issuing
+database = $dir/index.txt
+serial = $dir/serial
+crlnumber = $dir/crlnumber
+new_certs_dir = $dir/newcerts
+certificate = $dir/issuing.pem
+private_key = pkcs11:token=IssuingCA;object=issuing-key;type=private;pin-value=$ENV::ISSUING_PIN
+default_md = sha384
+default_days = 365
+default_crl_days = 30
+policy = policy_any
+unique_subject = no
+copy_extensions = copy
+
+[policy_any]
+countryName = optional
+organizationName = optional
+commonName = supplied
+
+[v3_root]
+subjectKeyIdentifier = hash
+basicConstraints = critical, CA:TRUE, pathlen:1
+keyUsage = critical, keyCertSign, cRLSign
+
+[v3_issuing]
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid
+basicConstraints = critical, CA:TRUE, pathlen:0
+keyUsage = critical, keyCertSign, cRLSign
+
+[v3_server]
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid
+basicConstraints = critical, CA:FALSE
+keyUsage = critical, digitalSignature
+extendedKeyUsage = serverAuth
+subjectAltName = DNS:server.pki.local
+crlDistributionPoints = URI:http://localhost:8080/issuing.crl
+authorityInfoAccess = caIssuers;URI:http://localhost:8080/issuing.pem
+
+[v3_test]
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid
+basicConstraints = critical, CA:FALSE
+keyUsage = critical, digitalSignature
+extendedKeyUsage = serverAuth
+subjectAltName = DNS:bad.pki.local
+crlDistributionPoints = URI:http://localhost:8080/issuing.crl
+
+[v3_test]
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid
+basicConstraints = critical, CA:FALSE
+keyUsage = critical, digitalSignature
+extendedKeyUsage = serverAuth
+subjectAltName = DNS:bad.pki.local
+crlDistributionPoints = URI:http://localhost:8080/issuing.crl
