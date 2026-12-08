@@ -1,22 +1,33 @@
-# Two Safes, One Chain of Trust
+# PKI lab with SoftHSM
 
-A two-tier PKI (Root CA + Issuing CA) with both CA private keys held in
-SoftHSM, a server certificate served over TLS, a revoked certificate that
-fails validation, and a token backup that is restored and proven.
+This is my build for the PKI learning path. I set up a Root CA and an Issuing CA on my laptop, with both private keys kept inside SoftHSM. I then issued a server certificate from that chain, revoked a second certificate and checked it fails, and backed up the tokens and restored them to prove the keys still work.
 
-- `WRITEUP.md`: the one-page write-up of the chain and my choices
-- `WALKTHROUGH.md`: run sheet for the 10-minute walkthrough
-- `config/pki.cnf`: OpenSSL config (PINs come from environment variables)
-- `scripts/`: one script per stage, 01 to 05
+I did it on Windows, using Ubuntu under WSL2.
 
-## Re-run it
-Needs Ubuntu (or WSL2), softhsm2, opensc, openssl 3.x, pkcs11-provider, nginx, gpg.
+## What's in here
 
-    export SO_PIN=1234 ROOT_PIN=1234 ISSUING_PIN=1234 BACKUP_PASS=labonly
-    for s in scripts/0*.sh; do $s || break; done
+- `scripts/` has one script for each part, numbered 01 to 05
+- `config/pki.cnf` is the OpenSSL config the scripts use
 
-This builds a fresh lab in ~/pki-lab-rerun. Lab PINs only; never use these
-values for anything real.
+## Requirements
 
-## Walkthrough video
-<<add link here>>
+You need softhsm2, opensc, openssl 3, pkcs11-provider, nginx and gpg installed.
+
+## Security and credentials
+
+Security-sensitive credentials are kept outside this repository.
+
+- SoftHSM token PINs are not committed to Git.
+- The backup encryption passphrase is not stored in the repository.
+- Credentials are supplied through environment variables when running the scripts.
+- Private CA keys remain protected within the SoftHSM token store.
+
+Before running the scripts, configure the required environment variables using your own lab credentials. Do not use example PINs or passphrases for an existing token store.
+
+## Reproducing the lab
+
+The scripts are numbered sequentially from `01` to `05`, corresponding to the main stages of the PKI implementation.
+
+Review each script and its configuration before execution. Run the stages in order, checking the output at each stage before proceeding.
+
+The scripts use `~/pki-lab-rerun` as their working directory to keep the reproduction separate from the original lab environment.
